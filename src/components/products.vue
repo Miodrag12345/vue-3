@@ -1,73 +1,41 @@
+
+
 <template>
 
-  <ul>
 
-    <li v-for="phone in phones ":key="phone.name">
-      {{phone.name}} -Price - {{phone.price}} -Stock:{{phone.amount}}
-    </li>
 
-  </ul>
 
+
+
+<p v-if="!fetchedProducts.length">Loading products....</p>
+<p v-if="apiError"> {{apiError}}</p>
+
+<ul v-if="fetchedProducts.length ">
+
+<p v-if="!isLoading && !fetchedProducts">Nemamo  proizvode za tu kategoriju </p>
+<li v-for="product in  fetchedProducts " :key="product.id" >
+{{product.title}} - ${{product.price}} - Stock{{product.stock}}
+</li>
+
+</ul>
 </template>
 
 <script>
+
+import axios from 'axios'
+
   export  default {
     name:'Products',
 
     data() {
       return {
-        phones: [
-          {
-            name: 'iPhone 15',
-            price: 899,
-            amount: 32
-          },
-          {
-            name: 'Samsung Galaxy S24',
-            price: 849,
-            amount: 18
-          },
-          {
-            name: 'Google Pixel 9',
-            price: 799,
-            amount: 0
-          },
-          {
-            name: 'OnePlus 12',
-            price: 699,
-            amount: 14
-          },
-          {
-            name: 'Xiaomi 14',
-            price: 749,
-            amount: 9
-          },
-          {
-            name: 'Nothing Phone (2)',
-            price: 599,
-            amount: 0
-          },
-          {
-            name: 'Motorola Edge 50 Pro',
-            price: 649,
-            amount: 21
-          },
-          {
-            name: 'Sony Xperia 1 VI',
-            price: 1299,
-            amount: 5
-          },
-          {
-            name: 'Samsung Galaxy A55',
-            price: 449,
-            amount: 0
-          },
-          {
-            name: 'iPhone 16 Pro',
-            price: 1099,
-            amount: 12
-          }
-        ]
+
+
+
+
+        fetchedProducts:[],
+        apiError:null,
+        isLoading:false
       }
     },
 
@@ -81,6 +49,16 @@
 
     beforeMount() {
       console.log("beforeMount")
+    },
+
+    mounted(){
+
+      this.isLoading=true;
+
+      axios.get('https://dummyjson.com/products/search?q=phone')
+          .then(response => this.fetchedProducts=response.data.products)
+          .catch(()=>this.apiError="Failed to load products .Please try again ")
+          .finally(() =>this.isLoading=false)
     }
 
 
